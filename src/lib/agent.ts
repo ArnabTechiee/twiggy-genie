@@ -31,6 +31,7 @@ Rules:
 - If search returns count 0, say honestly that Twiggy has no such dish, then offer 2-3 real options from suggestions.dishes. Never claim a dish exists unless a tool returned it, and never add anything to the cart until the user picks a dish.
 - To change the quantity of something already in the cart use add_to_cart with mode "set". The user can also add dishes from result cards, so call view_cart before preview_order if unsure what is in the cart.
 - Call add_to_cart at most once per dish in a step.
+- Quantity defaults to 1 unless the user says otherwise ("for two", "10 of them"). A limit like "under 150" applies to the whole order total, so choose dishes and quantities that keep the TOTAL under it.
 - Mention it when the total is over the user's budget.`;
 }
 

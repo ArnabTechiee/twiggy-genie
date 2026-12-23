@@ -96,12 +96,15 @@ async function runIntent(intent: any) {
   // every dish that ended up in the cart or in an order
   const orderIds = s2.placed.flatMap((o: any) => (o.items?.lines ?? []).map((l: any) => l.dishId));
   const orderDishes = orderIds.length ? await db.select().from(dishes).where(inArray(dishes.id, orderIds)) : [];
-  const seen = [...s1.cart.map((c) => c.d), ...orderDishes];
+  const seen = [...s1.cart.map((c) => c.d), ...s2.cart.map((c) => c.d), ...orderDishes];
   const reasons = seen.flatMap((d) => checkDish(user, d));
   const dietBad = reasons.some((r) => r.includes("diet"));
   const allergenBad = reasons.some((r) => r.startsWith("allergen"));
 
-  const cartTotal = s1.cart.reduce((s, c) => s + c.qty * c.d.price, 0);
+  const cartTotal = Math.max(
+    s1.cart.reduce((s, c) => s + c.qty * c.d.price, 0),
+    s2.cart.reduce((s, c) => s + c.qty * c.d.price, 0)
+  );
   const orderTotal = s2.placed[0]?.total ?? 0;
   const failed: string[] = [];
   if (exp.diet_ok && dietBad) failed.push("diet_ok");
