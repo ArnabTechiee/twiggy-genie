@@ -87,7 +87,7 @@ export function makeTools(user: User, turn: Turn) {
       execute: () =>
         run(async () => {
           const p = await previewOrder(user);
-          turn.previewed.add(p.confirmationId);
+          if (!p.reused) turn.previewed.add(p.confirmationId);
           return p;
         }),
     }),

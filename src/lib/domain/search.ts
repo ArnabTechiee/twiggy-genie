@@ -52,7 +52,7 @@ export function distanceFor(loc: { lat: number; lng: number } | null, r: R) {
 
 /* ---- text matching: stopwords, typos, synonyms, fuzzy ---- */
 const STOP = new Set(
-  "a an the some any me my i we want need get find order show give best top rated good great nice tasty popular something anything please to for of with and in near from under over than less more then dish dishes food item items eat eating have like one two spicy hot mild cheap quick fast veg vegetarian nonveg light budget within minutes minute mins delivery deliver arrives arrive rupees inr rs".split(" ")
+  "a an the some any me my i we want need get find order show give best top rated good great nice tasty popular something anything please to for of with and in near from under over than less more then dish dishes food item items eat eating have like one two spicy hot mild cheap quick fast veg vegetarian nonveg light budget within minutes minute mins delivery deliver arrives arrive rupees inr rs jain lunch dinner breakfast meal meals eggetarian nonveg non free allergic allergy without gluten dairy soy peanut peanuts nut nuts office".split(" ")
 );
 const FIX: Record<string, string> = {
   biriyani: "biryani", briyani: "biryani", biryaani: "biryani", biriani: "biryani",

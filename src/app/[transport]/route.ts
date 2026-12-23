@@ -186,6 +186,11 @@ const handler = createMcpHandler(
         overBudget: z.boolean(),
         requiresHighValueConfirmation: z.boolean(),
         message: z.string(),
+        reused: z.boolean().optional(),
+        prepMinutes: z.number().optional(),
+        distanceKm: z.number().optional(),
+        deliveryAddress: z.string().optional(),
+        budget: z.number().optional(),
       },
       (u) => previewOrder(u)
     );

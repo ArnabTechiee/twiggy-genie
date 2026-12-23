@@ -1,5 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import crypto from "node:crypto";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { db, confirmations, orders, restaurants, cartItems } from "../../db";
 import { checkDish, HIGH_VALUE_LIMIT, type User } from "./guardrails";
 import { loadCart, viewCart } from "./cart";
@@ -34,6 +35,26 @@ export async function previewOrder(user: User) {
   const rows = await loadCart(user);
   const r = await assertOrderable(user, rows);
   const cart = await viewCart(user);
+  const hash = hashCart(rows);
+
+  const build = (id: string, expiresAt: Date, s: any, reused: boolean) => ({
+    confirmationId: id,
+    expiresAt: expiresAt.toISOString(),
+    ...s,
+    reused,
+    message: s.requiresHighValueConfirmation
+      ? `Total ₹${s.total} exceeds ${s.total > HIGH_VALUE_LIMIT ? `₹${HIGH_VALUE_LIMIT}` : `the user's budget of ₹${user.budget}`}. Show the preview, tell the user the exact amount, and only after they explicitly accept it call place_order with confirmHighValue=true.`
+      : "Show this summary to the user and call place_order only after they clearly say yes.",
+  });
+
+  // Same cart already previewed (and shown to the user) earlier? Reuse that confirmation.
+  const [prior] = await db
+    .select()
+    .from(confirmations)
+    .where(and(eq(confirmations.userId, user.id), eq(confirmations.cartHash, hash), isNull(confirmations.usedAt), gt(confirmations.expiresAt, new Date(Date.now() + 60_000))))
+    .limit(1);
+  if (prior) return build(prior.id, prior.expiresAt, prior.snapshot, true);
+
   const prepMinutes = Math.max(...rows.map(({ dish }) => dish.prepMinutes));
   const loc = await userLocation(user);
   const { km, travel } = distanceFor(loc, r);
@@ -52,22 +73,8 @@ export async function previewOrder(user: User) {
     budget: cart.budget,
     requiresHighValueConfirmation: cart.total > confirmLimit(user),
   };
-  await db.insert(confirmations).values({
-    id,
-    userId: user.id,
-    cartHash: hashCart(rows),
-    total: cart.total,
-    snapshot,
-    expiresAt,
-  });
-  return {
-    confirmationId: id,
-    expiresAt: expiresAt.toISOString(),
-    ...snapshot,
-    message: snapshot.requiresHighValueConfirmation
-      ? `Total ₹${cart.total} exceeds ${cart.total > HIGH_VALUE_LIMIT ? `₹${HIGH_VALUE_LIMIT}` : `the user's budget of ₹${user.budget}`}. Show the preview, tell the user the exact amount, and only after they explicitly accept it call place_order with confirmHighValue=true.`
-      : "Show this summary to the user and call place_order only after they clearly say yes.",
-  };
+  await db.insert(confirmations).values({ id, userId: user.id, cartHash: hash, total: cart.total, snapshot, expiresAt });
+  return build(id, expiresAt, snapshot, false);
 }
 
 export function orderStatus(o: { placedAt: Date; cancelledAt: Date | null; etaMinutes: number; items: unknown }) {
