@@ -11,7 +11,7 @@ export const model = () => google(process.env.GEMINI_MODEL ?? "gemini-3.5-flash-
 
 export type Turn = { previewed: Set<string>; lastUserText: () => string };
 
-const YES = /\b(yes|yep|yeah|yup|confirm(ed)?|go ahead|place (it|the order)|order it|ok(ay)?|sure|proceed|done|haan|han|ha|kar do)\b/i;
+const YES = /\b(yes|yep|yeah|yup|confirm(ed)?|go ahead|place (it|the order)|order it|ok(ay)?|sure|proceed|done|haan|han|ha|theek hai|thik hai|bilkul|pakka)\b/i;
 const NO = /\b(no|nope|don'?t|not|cancel|stop|wait|nahi|nahin)\b/i;
 
 export function systemPrompt(u: User) {
@@ -32,6 +32,7 @@ Rules:
 - To change the quantity of something already in the cart use add_to_cart with mode "set". The user can also add dishes from result cards, so call view_cart before preview_order if unsure what is in the cart.
 - Call add_to_cart at most once per dish in a step.
 - Quantity defaults to 1 unless the user says otherwise ("for two", "10 of them"). A limit like "under 150" applies to the whole order total, so choose dishes and quantities that keep the TOTAL under it.
+- To swap a dish for another (for example "less spicy"): find the replacement in the SAME restaurant (get_menu or search_restaurants with maxSpice below the current dish's spiceLevel), remove the old dish with add_to_cart mode "set" quantity 0, add the new one with the same quantity, then call preview_order again.
 - Mention it when the total is over the user's budget.`;
 }
 

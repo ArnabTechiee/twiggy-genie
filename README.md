@@ -40,6 +40,19 @@ The response is `{"token":"tw_..."}`. Every call creates a fresh user with that 
 
 Tested with MCP Inspector (Servers → Add Servers → Add manually → Streamable HTTP, then add the header under Settings → Custom Headers).
 
+### Config examples for other clients (not tested)
+
+Cursor (`~/.cursor/mcp.json`):
+```json
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-nine-zeta.vercel.app/mcp", "headers": { "Authorization": "Bearer tw_..." } } } }
+```
+
+Claude Desktop (via the `mcp-remote` bridge):
+```json
+{ "mcpServers": { "twiggy": { "command": "npx", "args": ["-y", "mcp-remote", "https://twiggy-genie-nine-zeta.vercel.app/mcp", "--header", "Authorization:${AUTH_HEADER}"], "env": { "AUTH_HEADER": "Bearer tw_..." } } } }
+```
+The verified path is MCP Inspector and the SDK client in `npm run smoke`.
+
 ### 3. Tools
 
 | Tool | What it does |
