@@ -76,6 +76,8 @@ The same operations are available over REST (`/api/restaurants`, `/api/restauran
 
 Sign up with diet, allergens, city, address and budget (editable later from the profile chip). Genie streams its replies, shows its tool calls (grouped, expandable), renders restaurant result cards with Add buttons, shows an order preview card with Confirm and Change, keeps a live cart panel (quantity steppers, Checkout) and an order tracker with Cancel.
 
+- Hinglish: Genie understands Hinglish and replies in kind, for example "bhai kuch spicy veg order karo 300 ke andar" and "haan order kar do" (confirmation words such as haan, theek hai and bilkul are accepted).
+
 ## Run locally
 
 ```bash
