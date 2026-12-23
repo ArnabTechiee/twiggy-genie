@@ -73,6 +73,7 @@ npm run seed              # load data/ into Postgres (clears carts)
 npm run dev               # http://localhost:3000
 npm test                  # guardrail unit tests
 npm run eval              # end-to-end evals
+
 ```
 
 | Variable | Purpose |
