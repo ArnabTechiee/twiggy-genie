@@ -9,6 +9,7 @@
     "lint": "eslint",
     "seed": "tsx scripts/seed.ts",
     "eval": "tsx scripts/eval.ts",
+    "smoke": "tsx scripts/mcp-smoke.ts",
     "test": "tsx --test tests/guardrails.test.ts"
   },
   "dependencies": {
