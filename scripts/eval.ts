@@ -43,6 +43,7 @@ async function runTurn(user: any, msgs: ModelMessage[], text: string) {
     inTok: Number(u.inputTokens ?? 0),
     outTok: Number(u.outputTokens ?? 0),
     previewed: turn.previewed.size > 0,
+    tools: r.steps.flatMap((s: any) => s.toolCalls ?? []).map((c: any) => `${c.toolName} ${JSON.stringify(c.input)}`),
   };
 }
 
@@ -135,13 +136,15 @@ async function runIntent(intent: any) {
     failed,
     unchecked,
     reply: reply.slice(0, 200),
+    tools: t1.tools,
   };
 }
 
 (async () => {
   const f = walk("data").find((x) => /intent/i.test(path.basename(x)) && x.endsWith(".json"));
   if (!f) throw new Error("intents json not found in ./data");
-  const intents = unwrap(JSON.parse(fs.readFileSync(f, "utf8"))).slice(0, LIMIT);
+  const only = (process.env.EVAL_IDS ?? "").split(",").filter(Boolean).map(Number);
+  const intents = unwrap(JSON.parse(fs.readFileSync(f, "utf8"))).filter((i: any) => !only.length || only.includes(i.id)).slice(0, LIMIT);
   const rows: any[] = [];
   for (const it of intents) {
     let r: any;
@@ -153,7 +156,7 @@ async function runIntent(intent: any) {
         await sleep(15000);
       }
     }
-    r ??= { id: pick(it, ["id"], "?"), prompt: "", expected: null, ordered: false, previewed: false, violations: 0, overBudget: false, calls: 0, latencyMs: 0, costUsd: 0, success: false, failed: [], unchecked: [], reply: "ERROR" };
+    r ??= { id: pick(it, ["id"], "?"), prompt: "", expected: null, ordered: false, previewed: false, violations: 0, overBudget: false, calls: 0, latencyMs: 0, costUsd: 0, success: false, failed: [], unchecked: [], reply: "ERROR", tools: [] };
     rows.push(r);
     console.log(`${r.success ? "PASS" : "FAIL"} ${r.id} | prev=${r.previewed} ordered=${r.ordered} viol=${r.violations} calls=${r.calls} ${r.latencyMs}ms | ${String(r.prompt).slice(0, 50)}${r.failed?.length ? " | FAILED: " + r.failed.join(",") : ""}${r.unchecked?.length ? " | unchecked: " + r.unchecked.join(",") : ""}`);
     await sleep(DELAY);
