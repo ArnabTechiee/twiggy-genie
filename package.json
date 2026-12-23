@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx scripts/seed.ts"
+    "seed": "tsx scripts/seed.ts",
+    "eval": "tsx scripts/eval.ts",
+    "test": "tsx --test tests/guardrails.test.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.147",

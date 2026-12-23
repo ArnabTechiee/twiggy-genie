@@ -10,6 +10,7 @@ type CartRows = Awaited<ReturnType<typeof loadCart>>;
 const TTL_MS = 5 * 60 * 1000;
 // 1 real second = SIM_SPEED simulated seconds (default 20 => a 30 min delivery takes ~90s)
 const SIM_SPEED = Number(process.env.SIM_SPEED || 20);
+const confirmLimit = (u: User) => Math.min(HIGH_VALUE_LIMIT, u.budget ?? HIGH_VALUE_LIMIT);
 
 const hashCart = (rows: CartRows) =>
   crypto
@@ -49,7 +50,7 @@ export async function previewOrder(user: User) {
     deliveryAddress: user.address ?? user.city ?? null,
     overBudget: cart.overBudget,
     budget: cart.budget,
-    requiresHighValueConfirmation: cart.total > HIGH_VALUE_LIMIT,
+    requiresHighValueConfirmation: cart.total > confirmLimit(user),
   };
   await db.insert(confirmations).values({
     id,
@@ -64,7 +65,7 @@ export async function previewOrder(user: User) {
     expiresAt: expiresAt.toISOString(),
     ...snapshot,
     message: snapshot.requiresHighValueConfirmation
-      ? `Total ₹${cart.total} is above ₹${HIGH_VALUE_LIMIT}. Ask the user to explicitly confirm the high amount, then call place_order with confirmHighValue=true.`
+      ? `Total ₹${cart.total} exceeds ${cart.total > HIGH_VALUE_LIMIT ? `₹${HIGH_VALUE_LIMIT}` : `the user's budget of ₹${user.budget}`}. Show the preview, tell the user the exact amount, and only after they explicitly accept it call place_order with confirmHighValue=true.`
       : "Show this summary to the user and call place_order only after they clearly say yes.",
   };
 }
@@ -112,10 +113,10 @@ export async function placeOrder(user: User, confirmationId: string, confirmHigh
     throw new DomainError("CART_CHANGED", "Cart changed since the preview. Call preview_order again.");
   const r = await assertOrderable(user, rows);
 
-  if (c.total > HIGH_VALUE_LIMIT && !confirmHighValue)
+  if (c.total > confirmLimit(user) && !confirmHighValue)
     throw new DomainError(
       "HIGH_VALUE_CONFIRMATION_REQUIRED",
-      `Order total ₹${c.total} is above ₹${HIGH_VALUE_LIMIT}. Ask the user to explicitly confirm this amount, then retry with confirmHighValue=true.`
+      `Order total ₹${c.total} is above ${c.total > HIGH_VALUE_LIMIT ? `₹${HIGH_VALUE_LIMIT}` : `the user's budget of ₹${user.budget}`}. Ask the user to explicitly accept this amount, then retry with confirmHighValue=true.`
     );
 
   // Atomic claim: only one caller can flip usedAt from NULL, so no double orders.
