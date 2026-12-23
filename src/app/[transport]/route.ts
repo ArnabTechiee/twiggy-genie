@@ -11,7 +11,8 @@ import { previewOrder, placeOrder, trackOrder, cancelOrder } from "@/lib/domain/
 export const maxDuration = 60;
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
+// drop null values so the output schemas never need nullable types
+const plain = (x: unknown) => JSON.parse(JSON.stringify(x), (_k, v) => (v === null ? undefined : v));
 
 async function who(extra: any): Promise<User> {
   const u = extra?.authInfo?.extra?.user as User | undefined;
@@ -52,15 +53,15 @@ const dishOut = z
     name: z.string(),
     price: z.number(),
     isVeg: z.boolean(),
-    spiceLevel: z.number().nullish(),
+    spiceLevel: z.number().optional(),
     prepMinutes: z.number(),
     etaMinutes: z.number(),
-    rating: z.number().nullish(),
+    rating: z.number().optional(),
   })
   .passthrough();
 
 const cartOut = {
-  restaurant: z.object({ id: z.string(), name: z.string() }).passthrough().nullable(),
+  restaurant: z.object({ id: z.string(), name: z.string() }).passthrough().optional(),
   items: z.array(
     z
       .object({
@@ -74,7 +75,7 @@ const cartOut = {
   ),
   itemCount: z.number(),
   total: z.number(),
-  budget: z.number().nullable(),
+  budget: z.number().optional(),
   overBudget: z.boolean(),
   requiresHighValueConfirmation: z.boolean(),
   warnings: z.array(z.string()),
@@ -104,7 +105,7 @@ const handler = createMcpHandler(
         maxPrice: z.number().optional().describe("Max price per dish in INR"),
         minRating: z.number().optional(),
         maxEtaMinutes: z.number().optional().describe("Max delivery ETA in minutes (prep + travel)"),
-        minSpice: z.number().optional().describe("0 mild to 4 very hot"),
+        minSpice: z.number().optional().describe("0 mild to 5 very hot"),
         maxSpice: z.number().optional(),
         city: z.string().optional().describe("Defaults to the user's city"),
         limit: z.number().int().optional(),
@@ -118,9 +119,9 @@ const handler = createMcpHandler(
             .object({
               id: z.string(),
               name: z.string(),
-              city: z.string().nullish(),
+              city: z.string().optional(),
               cuisines: z.array(z.string()),
-              rating: z.number().nullish(),
+              rating: z.number().optional(),
               distanceKm: z.number(),
               etaMinutes: z.number(),
               matchingDishes: z.array(dishOut),
@@ -146,7 +147,7 @@ const handler = createMcpHandler(
               price: z.number(),
               isVeg: z.boolean(),
               safeForYou: z.boolean(),
-              blockedReason: z.string().nullable(),
+              blockedReason: z.string().optional(),
             })
             .passthrough()
         ),
@@ -181,7 +182,7 @@ const handler = createMcpHandler(
         total: z.number(),
         etaMinutes: z.number(),
         items: z.array(z.any()),
-        restaurant: z.object({ id: z.string(), name: z.string() }).passthrough().nullable(),
+        restaurant: z.object({ id: z.string(), name: z.string() }).passthrough().optional(),
         overBudget: z.boolean(),
         requiresHighValueConfirmation: z.boolean(),
         message: z.string(),

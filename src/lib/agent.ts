@@ -55,7 +55,7 @@ export function makeTools(user: User, turn: Turn) {
         maxPrice: z.number().optional().describe("max price per dish, INR"),
         minRating: z.number().optional(),
         maxEtaMinutes: z.number().optional(),
-        minSpice: z.number().optional().describe("0 mild to 4 very hot"),
+        minSpice: z.number().optional().describe("0 mild to 5 very hot"),
         maxSpice: z.number().optional(),
         limit: z.number().optional(),
       }),
