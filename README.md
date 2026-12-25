@@ -143,7 +143,7 @@ Run on 2026-12-23 with `gemini-3.5-flash-lite`.
 ## Known limitations
 
 - Tokens do not expire and there is no revocation or rate limiting. `/api/eval/token` is public by contract.
-- A restaurant counts as closed when its `is_open` flag is false. The dataset's `open_hours` are not used.
+- A restaurant counts as closed when its `is_open` flag is false, as the dataset README specifies. `open_hours` (108 restaurants list 10:00-23:00, 12 list 18:00-02:00) is not used, because a clock-based rule would make     results depend on when tests run.
 - Without a saved latitude and longitude, travel time uses the centroid of the restaurants in the user's city (coordinates can be set through `PATCH /api/auth/me`).
 - Genie calls the same domain functions that the MCP tools call, in-process, rather than going through the HTTP `/mcp` endpoint. The endpoint is tested separately with MCP Inspector.
 - The order simulator is accelerated (`SIM_SPEED`, default 20x).
